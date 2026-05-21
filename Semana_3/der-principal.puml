@@ -1,0 +1,530 @@
+@startuml DER_Omni_Rodas
+
+!theme plain
+skinparam linetype ortho
+skinparam entity {
+  BackgroundColor #FEFECE
+  BorderColor #A80036
+  ArrowColor #A80036
+}
+
+title Diagrama Entidade-Relacionamento - Omni Rodas\n(Modulo Principal: Propostas & Contratos)
+
+' ==============================
+' ENTIDADES CENTRAIS
+' ==============================
+
+entity "PROPOSTA" as proposta {
+  * PROPOSTA : LONG <<PK, SEQ>>
+  --
+  * CLIENTE : LONG <<FK>>
+  AVALISTA1 : LONG <<FK>>
+  AVALISTA2 : LONG <<FK>>
+  AVALISTA3 : LONG <<FK>>
+  * STATUS : INTEGER <<FK>>
+  STATUS_ANTERIOR : INTEGER <<FK>>
+  * AGENTE : INTEGER <<FK>>
+  AGENTE_ORIGINADOR_LEADS : INTEGER <<FK>>
+  * LOJISTA : INTEGER <<FK>>
+  PROMOTOR : INTEGER <<FK>>
+  VENDEDOR_LOJISTA : INTEGER <<FK>>
+  * OPERACAO : INTEGER <<FK>>
+  * EMPRESA : INTEGER <<FK>>
+  USUARIO_PROPOSTA : INTEGER <<FK>>
+  LOCAL : INTEGER <<FK>>
+  LOCAL_ANTERIOR : INTEGER <<FK>>
+  SIMULACAO_PROPOSTA : LONG <<FK>>
+  TIPO_USUARIO_CADASTRO : INTEGER <<FK>>
+  --
+  EMISSAO : DATE
+  VALOR_ENTRADA : DECIMAL
+  VALOR_LIQ : DECIMAL
+  VALOR_COMPRA : DECIMAL
+  VALOR_CON : DECIMAL
+  VALOR_TOT : DECIMAL
+  PARCELAS : INTEGER
+  VALOR_PRESTACAO_PROPOSTA : DOUBLE
+  TAXA_CONTRATO : DECIMAL
+  TABELA : INTEGER
+  SITUACAO : INTEGER
+  CARENCIA : INTEGER
+  FATOR : DOUBLE
+  PLATAFORMA_INCLUSAO : VARCHAR
+  ORIGEM_PROPOSTA : VARCHAR
+  SEGMENTO_COMERCIAL : VARCHAR
+  DATA_INCLUSAO : DATETIME
+  DATA_EMISSAO_CONTRATO : DATE
+  PROPOSTA_COMPLETA : BOOLEAN
+  MODALIDADE_FORMALIZACAO : INTEGER
+  PERIODICIDADE_PAGAMENTO : INTEGER
+  TIPO_PAGAMENTO : VARCHAR
+}
+
+entity "CLIENTES_PROPOSTA" as cliente_proposta {
+  * CLIENTE : LONG <<PK, SEQ>>
+  --
+  * PROPOSTA : LONG <<FK>>
+  * AGENTE : INTEGER <<FK>>
+  --
+  NOME : VARCHAR(60)
+  CPF_CGC : VARCHAR(15)
+  CATEGORIA : VARCHAR
+  DATA_CADASTRO : DATETIME
+  PPE : BOOLEAN
+  COMPOE_RENDA : BOOLEAN
+  BANCO : INTEGER
+  AGENCIA : VARCHAR(4)
+  CONTA_CORRENTE : VARCHAR(20)
+}
+
+entity "CLIENTES" as cliente {
+  * CODIGO : LONG <<PK, SEQ>>
+  --
+  * AGENTE : INTEGER <<FK>>
+  --
+  CPF_CGC : VARCHAR(15)
+  NOME : VARCHAR(60)
+  CATEGORIA : VARCHAR
+  DATA_CADASTRO : DATETIME
+  PPE : BOOLEAN
+}
+
+entity "CLIENTES_FISICA" as cliente_fisica {
+  * CLIENTE : LONG <<PK, FK>>
+  --
+  ESTADO_CIVIL : INTEGER <<FK>>
+  NACIONALIDADE : INTEGER <<FK>>
+  --
+  SEXO : VARCHAR
+  DATA_NASCIMENTO : DATE
+  EMAIL : VARCHAR(100)
+  MAE : VARCHAR(60)
+  PAI : VARCHAR(60)
+  NATURAL_DE : VARCHAR(60)
+  NUMERO_DEPENDENTES : INTEGER
+}
+
+entity "CLIENTES_FISICA_PROPOSTA" as cliente_fisica_proposta {
+  * CLIENTE : LONG <<PK, FK>>
+  --
+  * PROPOSTA : LONG <<FK>>
+  ESTADO_CIVIL : INTEGER <<FK>>
+  NACIONALIDADE : INTEGER <<FK>>
+  GRAU_DE_INSTRUCAO : INTEGER <<FK>>
+  --
+  SEXO : VARCHAR
+  DATA_NASCIMENTO : DATE
+  EMAIL : VARCHAR
+  MAE : VARCHAR
+  PAI : VARCHAR
+  NUMERO_DEPENDENTES : INTEGER
+}
+
+entity "CLIENTES_ENDERECOS" as cliente_endereco {
+  * CLIENTE : LONG <<PK, FK>>
+  * SEQUENCIA : INTEGER <<PK>>
+  --
+  TIPO_ENDERECO : INTEGER <<FK>>
+  --
+  UF : VARCHAR(2)
+  CIDADE : VARCHAR(60)
+  ENDERECO : VARCHAR(150)
+  NUMERO : INTEGER
+  BAIRRO : VARCHAR(60)
+  CEP : VARCHAR(8)
+}
+
+entity "CLIENTES_TELEFONES" as cliente_telefone {
+  * CODIGO : LONG <<PK, FK>>
+  * SEQUENCIA : INTEGER <<PK>>
+  --
+  TIPO_TELEFONE : INTEGER <<FK>>
+  CATEGORIA_TELEFONE : INTEGER <<FK>>
+  --
+  DDD : VARCHAR(3)
+  NR_TELEFONE : VARCHAR(20)
+  CONTATO : VARCHAR(50)
+}
+
+entity "CLIENTES_RENDAS" as cliente_renda {
+  * CLIENTE : LONG <<PK, FK>>
+  * SEQUENCIA : INTEGER <<PK>>
+  --
+  TIPO_RENDA : VARCHAR
+  VALOR : DECIMAL
+  EMPRESA : VARCHAR
+}
+
+entity "CLIENTES_DADOS_PROFISSIONAIS" as cliente_profissional {
+  * CLIENTE : LONG <<PK, FK>>
+  * TIPO : VARCHAR <<PK>>
+  --
+  PROFISSAO : INTEGER <<FK>>
+  CLASSE_PROFISSIONAL : INTEGER <<FK>>
+  --
+  CARGO : INTEGER
+  EMPRESA : VARCHAR(40)
+  CNPJ : VARCHAR(15)
+  SALARIO : DOUBLE
+}
+
+entity "CLIENTES_REFERENCIAS" as cliente_referencia {
+  * CLIENTE : LONG <<PK, FK>>
+  * SEQUENCIA : INTEGER <<PK>>
+  --
+  TIPO_REFERENCIA : INTEGER <<FK>>
+  MODALIDADE : INTEGER <<FK>>
+  --
+  NOME : VARCHAR(40)
+  TELEFONE : VARCHAR(20)
+}
+
+' ==============================
+' CONTRATO & GARANTIAS
+' ==============================
+
+entity "CONTRATOS" as contrato {
+  * CONTRATO : VARCHAR <<PK>>
+  --
+  * CLIENTE : LONG <<FK>>
+  * AGENTE : INTEGER <<FK>>
+  * LOJISTA : INTEGER <<FK>>
+  * PROPOSTA : LONG <<FK>>
+  * EMPRESA : INTEGER <<FK>>
+  --
+  EMISSAO : DATE
+  DATA_HORA_CADASTRO : DATE
+  TIPO_PAGAMENTO : VARCHAR
+  PERIODICIDADE_PAGAMENTO : INTEGER
+  TAXA_PERIODO : DECIMAL
+  PRAZO_MESES : INTEGER
+  SEGMENTO_COMERCIAL : INTEGER
+}
+
+entity "GARANTIAS_VEICULOS" as garantia_veiculo {
+  * CONTRATO : VARCHAR <<PK, FK>>
+  * CLIENTE : LONG <<PK>>
+  * BEM : VARCHAR(3) <<PK>>
+  --
+  ESPECIE : VARCHAR <<FK>>
+  MARCA : VARCHAR <<FK>>
+  MODELO : VARCHAR <<FK>>
+  COD_VERSAO : VARCHAR <<FK>>
+  TP_COMBUST : VARCHAR <<FK>>
+  --
+  PLACA : VARCHAR(8)
+  CHASSI : VARCHAR(30)
+  COD_RENAVAM : VARCHAR(11)
+  ANO_MODELO : INTEGER
+  COR : VARCHAR(10)
+  KM : INTEGER
+}
+
+entity "GARANTIAS_VEICULOS_PROPOSTA" as garantia_veiculo_proposta {
+  * PROPOSTA : LONG <<PK, FK>>
+  * CLIENTE : LONG <<PK, FK>>
+  * BEM : VARCHAR(3) <<PK>>
+  --
+  MARCA : VARCHAR <<FK>>
+  MODELO : VARCHAR <<FK>>
+  COD_VERSAO : VARCHAR <<FK>>
+  TP_COMBUST : VARCHAR <<FK>>
+  --
+  PLACA : VARCHAR(8)
+  CHASSI : VARCHAR(30)
+  COD_RENAVAM : VARCHAR(11)
+  ANO_FABRIC : INTEGER
+  ANO_MODELO : INTEGER
+  VALOR : DECIMAL
+  VALOR_COTACAO : DECIMAL
+  CONDICAO_VEICULO : VARCHAR
+  KM : INTEGER
+  CODIGO_MOLICAR : VARCHAR(20)
+}
+
+' ==============================
+' AGENTE, LOJISTA, VENDEDOR, PROMOTOR
+' ==============================
+
+entity "AGENTES" as agente {
+  * CODIGO : INTEGER <<PK>>
+  --
+  NOME : VARCHAR(250)
+  CPF_CGC : VARCHAR
+  ESTADO : VARCHAR(2)
+  CEP : VARCHAR(8)
+  ENDERECO : VARCHAR
+  BAIRRO : VARCHAR
+  CIDADE : VARCHAR
+  LATITUDE : VARCHAR(100)
+  LONGITUDE : VARCHAR(100)
+  GRUPO_EMPRESA : INTEGER
+  ORIGINADOR_LEADS : VARCHAR(1)
+}
+
+entity "LOJISTAS" as lojista {
+  * CODIGO : INTEGER <<PK>>
+  --
+  NOME : VARCHAR(60)
+  CGC : VARCHAR
+  NOME_FANTASIA : VARCHAR(60)
+  AGENTE : INTEGER
+  ATIVO : INTEGER
+  ESTADO : VARCHAR(2)
+  BALCAO : BOOLEAN
+  SEGMENTO_COMERCIAL : INTEGER
+}
+
+entity "VENDEDOR" as vendedor {
+  * COD_VENDEDOR : INTEGER <<PK>>
+  --
+  NOME : VARCHAR
+  COD_LOJISTA : INTEGER
+  CPF : VARCHAR
+  ATIVO : VARCHAR
+}
+
+entity "PROMOTOR" as promotor {
+  * CODIGO : INTEGER <<PK>>
+  --
+  NOME : VARCHAR(60)
+}
+
+entity "EMPRESAS" as empresa {
+  * CODIGO : INTEGER <<PK>>
+  --
+  NOME : VARCHAR
+  CGC : VARCHAR
+  CESSIONARIO : INTEGER
+  ENDERECO : VARCHAR
+  CIDADE : VARCHAR
+  UF : VARCHAR
+}
+
+entity "OPERACOES" as operacao {
+  * CODIGO : INTEGER <<PK>>
+  --
+  * EMPRESA : INTEGER <<FK>>
+  --
+  DESCRICAO : VARCHAR(40)
+  FL_STATUS : BOOLEAN
+}
+
+' ==============================
+' STATUS, ANALISE, ETAPAS
+' ==============================
+
+entity "STATUS_PROPOSTA" as status_proposta {
+  * STATUS : INTEGER <<PK>>
+  --
+  DESCRICAO : VARCHAR
+}
+
+entity "SPP_ANALISE_PROPOSTA" as analise_proposta {
+  * COD_ANALISE : LONG <<PK>>
+  --
+  * PROPOSTA : LONG <<FK>>
+  --
+  COD_SCORE : LONG
+  COD_POLITICA : VARCHAR
+  DT_INICIO : DATE
+  DT_FIM : DATE
+  FLG_RESULTADO : VARCHAR
+}
+
+entity "TBL_RESULTADO_ANALISE" as resultado_analise {
+  * ID : INTEGER <<PK, SEQ>>
+  --
+  PROPOSTA : LONG
+  COD_ANALISE : LONG
+  TIPO_ANALISE : VARCHAR
+  RESULTADO : VARCHAR
+  STATUS : VARCHAR
+  DATA_INCLUSAO : DATETIME
+  DATA_RETORNO : DATETIME
+  MENSAGEM : VARCHAR
+}
+
+entity "TBL_PROPOSTA_ETAPA" as proposta_etapa {
+  * PROPOSTA : LONG <<PK, FK>>
+  * ETAPA : VARCHAR <<PK>>
+  * DATA_INCLUSAO : DATETIME <<PK>>
+  --
+  USUARIO_INCLUSAO : VARCHAR
+}
+
+entity "FILA_PROPOSTA" as fila_proposta {
+  * PROPOSTA : LONG <<PK, FK>>
+  --
+  HORA_ENTRADA : DATETIME
+  HORA_REAL_ENTRADA : DATETIME
+  USUARIO : INTEGER
+  USUARIO_AGENTE : INTEGER
+  LOCAL : INTEGER
+  STATUS : INTEGER
+}
+
+entity "HISTORICO_PROPOSTA" as historico_proposta {
+  * PROPOSTA : LONG <<PK, FK>>
+  --
+  AGENTE_ORIGEM : INTEGER
+  LOJISTA_ORIGEM : INTEGER
+  AGENTE_ATUAL : INTEGER
+  LOJISTA_ATUAL : INTEGER
+  CAMPANHA : VARCHAR
+  DATA_ULT_ATUALIZACAO : DATE
+}
+
+' ==============================
+' SEGURO, ASSISTENCIA, PRESTACOES
+' ==============================
+
+entity "SEGURO_PROPOSTA" as seguro_proposta {
+  * COD_TIPO_SEGURO : INTEGER <<PK, FK>>
+  * COD_SIMULACAO : LONG <<PK>>
+  * NRO_PROPOSTA_FINANC : LONG <<PK, FK>>
+  * COD_AGENTE : INTEGER <<PK, FK>>
+  --
+  VALOR_SEGURO : DOUBLE
+  DATA_INCLUSAO : DATETIME
+  USUARIO_INCLUSAO : VARCHAR(30)
+}
+
+entity "ASSISTENCIA_PROPOSTA" as assistencia_proposta {
+  * CODIGO_PRODUTO_ASSISTENCIA : LONG <<PK, FK>>
+  * SEQUENCIA : LONG <<PK>>
+  * PROPOSTA : LONG <<PK, FK>>
+  * CLIENTE : LONG <<PK>>
+  --
+  BEM : VARCHAR(3)
+  VALOR_ASSISTENCIA : DOUBLE
+  INCLUSAO : DATE
+}
+
+entity "PRESTACOES_PROPOSTA" as prestacao_proposta {
+  * PARCELA : LONG <<PK>>
+  * PROPOSTA : LONG <<PK, FK>>
+  --
+  DATA_VEN : DATE
+  VALOR : DECIMAL
+  DIAS : INTEGER
+  VALOR_PV : DECIMAL
+}
+
+entity "PROPOSTA_LIBERACAO" as proposta_liberacao {
+  * PROPOSTA : LONG <<PK, FK>>
+  * SEQ_LIB_PROPOSTA : INTEGER <<PK>>
+  --
+  CODIGO_FRM_LIBERACAO : INTEGER
+  CODIGO_DESTINO : INTEGER
+  NOME_TITULAR : VARCHAR
+  CPF_CNPJ : VARCHAR
+  BANCO : LONG
+  AGENCIA : VARCHAR
+  CONTA_CORRENTE : VARCHAR
+  VALOR_PAGO : DECIMAL
+}
+
+entity "DADOS_VENDA_PROPOSTA" as dados_venda_proposta {
+  * PROPOSTA : LONG <<PK, FK>>
+  * BEM : VARCHAR(3) <<PK>>
+  --
+  VALOR_VENDA : DECIMAL
+  USUARIO : VARCHAR
+  DATA_INCLUSAO : DATETIME
+}
+
+' ==============================
+' RASTREIO
+' ==============================
+
+entity "RASTREIO_PROPOSTA" as rastreio_proposta {
+  * SEQUENCIA : INTEGER <<PK>>
+  * PROPOSTA : LONG <<PK, FK>>
+  --
+  COD_STATUS : INTEGER <<FK>>
+  USUARIO_ACAO : VARCHAR
+  DATA_HORA_ACAO : DATETIME
+  MENSAGEM : VARCHAR
+}
+
+entity "PROPOSTA_HOME" as proposta_home {
+  * PROPOSTA : LONG <<PK, FK>>
+  --
+  CPF_CLIENTE : VARCHAR
+  NOME_CLIENTE : VARCHAR
+  CATEGORIA_CLIENTE : VARCHAR
+  TOTAL_SOS : INTEGER
+  FL_ORIGEM_RODAS : BOOLEAN
+  DATA_ENVIO_FILA : DATETIME
+}
+
+entity "GRUPO_AGENTE" as grupo_agente {
+  * COD_GRUPO : INTEGER <<PK>>
+  --
+  DESCRICAO : VARCHAR
+}
+
+entity "MP_GRUPO_AGENTE" as mp_grupo_agente {
+  * COD_AGENTE : INTEGER <<PK, FK>>
+  * COD_GRUPO : INTEGER <<PK, FK>>
+}
+
+' ==============================
+' RELACIONAMENTOS
+' ==============================
+
+' Proposta -> suas dependencias diretas
+proposta }|--|| status_proposta
+proposta }|--|| agente
+proposta }|--|| lojista
+proposta }|--|| operacao
+proposta }|--|| empresa
+proposta }|--o| vendedor
+proposta }|--o| promotor
+proposta ||--o| contrato
+proposta ||--o| fila_proposta
+proposta ||--o| proposta_home
+proposta ||--o| historico_proposta
+
+' Proposta 1:N
+proposta ||--|{ cliente_proposta
+proposta ||--|{ garantia_veiculo_proposta
+proposta ||--o{ seguro_proposta
+proposta ||--o{ assistencia_proposta
+proposta ||--o{ prestacao_proposta
+proposta ||--o{ proposta_etapa
+proposta ||--o{ rastreio_proposta
+proposta ||--o{ proposta_liberacao
+proposta ||--o{ dados_venda_proposta
+proposta ||--o{ analise_proposta
+
+' ClienteProposta
+cliente_proposta ||--o| cliente_fisica_proposta
+cliente_proposta }|--|| agente
+
+' GarantiaVeiculoProposta
+garantia_veiculo_proposta }|--|| cliente_proposta
+
+' Contrato
+contrato }|--|| cliente
+contrato }|--|| lojista
+contrato ||--|{ garantia_veiculo
+
+' Cliente
+cliente }|--|| agente
+cliente ||--o| cliente_fisica
+cliente ||--o{ cliente_telefone
+cliente ||--o{ cliente_endereco
+cliente ||--o{ cliente_profissional
+cliente ||--o{ cliente_renda
+cliente ||--o{ cliente_referencia
+
+' Operacao
+operacao }|--|| empresa
+
+' Agente x Grupo
+agente ||--o{ mp_grupo_agente
+grupo_agente ||--o{ mp_grupo_agente
+
+@enduml

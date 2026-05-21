@@ -1,0 +1,120 @@
+@startuml C4_Omni_Rodas
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_WITH_LEGEND()
+LAYOUT_LEFT_RIGHT()
+
+title C4 Model - Omni Rodas (Nivel 2: Container)
+
+' ==============================
+' PERSONAS
+' ==============================
+
+Person(agente_user, "Agente / Lojista", "Operador que cadastra e gerencia propostas de financiamento veicular")
+Person(backoffice_user, "Backoffice", "Analista interno que avalia e aprova propostas")
+
+' ==============================
+' SISTEMA PRINCIPAL
+' ==============================
+
+System_Boundary(rodas, "Omni Rodas") {
+
+    Container(api, "API REST", "Java 21, Spring Boot, Undertow", "Exposicao de endpoints REST para gestao de propostas, clientes, veiculos, simulacoes e contratos")
+    ContainerDb(oracle_db, "Oracle Database", "Oracle", "Armazena propostas, clientes, contratos, garantias, agentes, lojistas e dados operacionais")
+    ContainerDb(dynamodb, "DynamoDB", "AWS DynamoDB", "Armazenamento NoSQL para dados complementares")
+    ContainerDb(redis, "Redis", "Redis", "Cache distribuido para sessoes e dados temporarios")
+    Container(cache, "EhCache", "JCache / EhCache", "Cache local para autenticacao, parametros, Klavi token e dados de consulta")
+    Container(rabbitmq, "RabbitMQ", "Amazon MQ / AMQP", "Mensageria assincrona para analise automatica, gravame, RENAVE, parceiros e DocuSign")
+}
+
+' ==============================
+' MICROSERVICOS OMNI (Internos)
+' ==============================
+
+System_Ext(config_server, "Config Server", "Spring Cloud Config centralizado para configuracoes dos microservicos")
+System_Ext(omni_auth, "Omni Autenticacao", "Servico de autenticacao e autorizacao de usuarios")
+System_Ext(omni_proposta_pf, "Omni Proposta PF", "Gestao de propostas de pessoa fisica")
+System_Ext(omni_analise, "Omni Analise Automatica", "Motor de analise automatica de credito")
+System_Ext(omni_seguro, "Omni Seguro", "Gestao de seguros vinculados a propostas")
+System_Ext(omni_assistencia, "Omni Assistencia", "Gestao de assistencias vinculadas a propostas")
+System_Ext(omni_veiculos, "Omni Veiculos", "Consulta e simulacao de veiculos (Molicar, FIPE)")
+System_Ext(omni_simulador, "Omni Veiculo Simulador", "Simulador de financiamento veicular")
+System_Ext(omni_assinatura, "Omni Rodas Assinatura", "Gestao de assinaturas digitais de contratos")
+System_Ext(omni_docusign, "Omni DocuSign", "Integracao com DocuSign para assinatura eletronica")
+System_Ext(omni_gravame, "Omni Gravame", "Registro de gravame veicular (alienacao fiduciaria)")
+System_Ext(omni_geral, "Omni Geral", "Servicos compartilhados e parametros gerais da plataforma")
+System_Ext(omni_eventos, "Omni Eventos Comerciais", "Registro de eventos comerciais e campanhas")
+System_Ext(omni_doc, "Omni Doc Upload/Download", "Upload e download de documentos digitalizados")
+System_Ext(omni_ia, "Omni IA Gemini", "Servico de inteligencia artificial com Google Gemini")
+System_Ext(omni_lojista, "Omni Lojista", "Gestao de lojistas e parceiros")
+System_Ext(omni_login, "OmniWS Login", "Login via OmniFacil")
+
+' ==============================
+' SISTEMAS EXTERNOS (Terceiros)
+' ==============================
+
+System_Ext(neurotech, "Neurotech", "Analise de credito e score via workflow B3/Neurotech")
+System_Ext(klavi, "Klavi", "Open Finance - consulta de dados financeiros do cliente")
+System_Ext(firebase, "Firebase Cloud Messaging", "Push notifications para app OmniFacil")
+
+' ==============================
+' RELACIONAMENTOS - Usuarios
+' ==============================
+
+Rel(agente_user, api, "Cadastra propostas, clientes, simulacoes", "HTTPS / JSON")
+Rel(backoffice_user, api, "Analisa e aprova propostas", "HTTPS / JSON")
+
+' ==============================
+' RELACIONAMENTOS - Internos
+' ==============================
+
+Rel(api, oracle_db, "Leitura/Escrita de dados", "JDBC / Hibernate")
+Rel(api, dynamodb, "Leitura/Escrita", "AWS SDK")
+Rel(api, redis, "Cache de sessao e dados", "Lettuce")
+Rel(api, cache, "Cache local", "JCache")
+Rel(api, rabbitmq, "Publica e consome mensagens", "AMQP / SSL")
+
+' ==============================
+' RELACIONAMENTOS - Config
+' ==============================
+
+Rel(api, config_server, "Busca configuracoes", "HTTP")
+
+' ==============================
+' RELACIONAMENTOS - Microservicos Omni
+' ==============================
+
+Rel(api, omni_auth, "Autentica usuarios", "HTTP / REST")
+Rel(api, omni_proposta_pf, "Gerencia propostas PF", "HTTP / REST")
+Rel(api, omni_analise, "Solicita analise de credito", "HTTP / REST")
+Rel(api, omni_seguro, "Consulta/vincula seguros", "HTTP / REST")
+Rel(api, omni_assistencia, "Consulta/vincula assistencias", "HTTP / REST")
+Rel(api, omni_veiculos, "Consulta veiculos", "HTTP / REST")
+Rel(api, omni_simulador, "Simula financiamento", "HTTP / REST")
+Rel(api, omni_assinatura, "Gerencia assinaturas", "HTTP / REST")
+Rel(api, omni_docusign, "Envia envelopes p/ assinatura", "HTTP / REST")
+Rel(api, omni_gravame, "Registra gravame veicular", "HTTP / REST")
+Rel(api, omni_geral, "Consulta parametros gerais", "HTTP / REST")
+Rel(api, omni_eventos, "Registra eventos comerciais", "HTTP / REST")
+Rel(api, omni_doc, "Upload/download documentos", "HTTP / REST")
+Rel(api, omni_ia, "Consulta IA Gemini", "HTTP / REST")
+Rel(api, omni_lojista, "Consulta dados de lojistas", "HTTP / REST")
+Rel(api, omni_login, "Login OmniFacil", "HTTP / REST")
+
+' ==============================
+' RELACIONAMENTOS - Externos
+' ==============================
+
+Rel(api, neurotech, "Analise de credito/score", "HTTPS / REST")
+Rel(api, klavi, "Consulta Open Finance", "HTTPS / REST")
+Rel(api, firebase, "Envia push notifications", "HTTPS / REST")
+
+' ==============================
+' RELACIONAMENTOS - Mensageria (callbacks)
+' ==============================
+
+Rel(omni_docusign, rabbitmq, "Callback de envelope assinado", "AMQP")
+Rel(rabbitmq, omni_analise, "Dispara segunda analise / reanalise", "AMQP")
+
+@enduml
+
